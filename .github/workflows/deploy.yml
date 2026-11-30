@@ -1,0 +1,109 @@
+# Release pipeline (washup-vendor docs/RELEASE.md). One branch per environment, nothing else deploys:
+#
+#   push `stage` → CI → Vercel project on the personal account (stage copy, kept out of search engines)
+#   push `main`  → CI → Vercel project on team washup2 (the public site)
+#
+# Vercel's own Git builds of `main` / `stage` are off (vercel.json) so a commit never lands on the wrong account.
+# GitHub Environments `stage` / `production` hold, per environment:
+#   secret   VERCEL_TOKEN   (personal account token for stage; washup.eg@gmail.com token for production)
+#   variable VERCEL_SCOPE   (Vercel team slug: personal team for stage, washup2 for production)
+#   variable VERCEL_PROJECT (Vercel project name)
+#   variable APP_HOST       (host checked after the deploy, e.g. washup-eg.vercel.app)
+# The stage Vercel project sets SITE_NOINDEX=1 (X-Robots-Tag: noindex, next.config.ts); production must not.
+name: Deploy
+
+on:
+  push:
+    branches: [stage, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    if: github.ref_name == 'stage' || github.ref_name == 'main'
+    uses: ./.github/workflows/ci.yml
+    secrets: inherit
+
+  vercel:
+    name: Vercel ${{ github.ref_name == 'main' && 'production' || 'stage' }}
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment:
+      name: ${{ github.ref_name == 'main' && 'production' || 'stage' }}
+      url: https://${{ vars.APP_HOST }}
+    env:
+      TARGET: ${{ github.ref_name == 'main' && 'production' || 'stage' }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_SCOPE: ${{ vars.VERCEL_SCOPE }}
+      VERCEL_PROJECT: ${{ vars.VERCEL_PROJECT }}
+      APP_HOST: ${{ vars.APP_HOST }}
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - name: Check the environment settings
+        run: |
+          missing=""
+          for v in VERCEL_TOKEN VERCEL_SCOPE VERCEL_PROJECT APP_HOST; do [ -n "${!v}" ] || missing="$missing $v"; done
+          [ -z "$missing" ] || { echo "::error::Missing in the GitHub Environment '$TARGET':$missing (washup-vendor docs/RELEASE.md §1.3)."; exit 1; }
+
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install the Vercel CLI
+        run: npm install --global vercel@latest --no-audit --no-fund && vercel --version
+
+      - name: Link the Vercel project
+        run: |
+          vercel link --yes --project "$VERCEL_PROJECT" --scope "$VERCEL_SCOPE" --token "$VERCEL_TOKEN"
+          vercel pull --yes --environment=production --scope "$VERCEL_SCOPE" --token "$VERCEL_TOKEN"
+
+      - name: Check the project's variables fit ${{ env.TARGET }}
+        run: |
+          f=.vercel/.env.production.local
+          val() { sed -nE "s/^$1=\"?([^\"]*)\"?\r?$/\1/p" "$f" | head -n1; }
+          noindex=$(val SITE_NOINDEX)
+          if [ "$TARGET" = "stage" ]; then
+            [ "$noindex" = "1" ] || { echo "::error::Set SITE_NOINDEX=1 on the stage Vercel project (keeps the copy out of search engines)."; exit 1; }
+          else
+            [ -z "$noindex" ] || [ "$noindex" = "0" ] || { echo "::error::SITE_NOINDEX must not be set on production."; exit 1; }
+            [ -n "$(val NEXT_PUBLIC_SITE_URL)" ] || { echo "::error::Set NEXT_PUBLIC_SITE_URL on the production Vercel project."; exit 1; }
+          fi
+          echo "OK"
+
+      - name: Build
+        run: vercel build --prod --scope "$VERCEL_SCOPE" --token "$VERCEL_TOKEN"
+
+      - name: Deploy
+        id: deploy
+        run: |
+          url=$(vercel deploy --prebuilt --prod --scope "$VERCEL_SCOPE" --token "$VERCEL_TOKEN")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Deployment: $url"
+
+      - name: Verify https://${{ env.APP_HOST }}
+        run: |
+          sleep 10
+          headers=$(curl -sSI "https://$APP_HOST/")
+          code=$(head -n1 <<<"$headers" | awk '{print $2}')
+          robots=$(grep -i '^x-robots-tag' <<<"$headers" || true)
+          echo "HTTP $code $robots"
+          [ "$code" = "200" ] || { echo "::error::https://$APP_HOST/ returned $code"; exit 1; }
+          if [ "$TARGET" = "stage" ]; then
+            grep -qi noindex <<<"$robots" || { echo "::error::stage has no X-Robots-Tag noindex"; exit 1; }
+          else
+            ! grep -qi noindex <<<"$robots" || { echo "::error::production says noindex"; exit 1; }
+          fi
+          echo "### Vercel $TARGET" >> "$GITHUB_STEP_SUMMARY"
+          echo "https://$APP_HOST serves $GITHUB_SHA (${{ steps.deploy.outputs.url }})" >> "$GITHUB_STEP_SUMMARY"

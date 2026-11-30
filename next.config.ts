@@ -9,6 +9,11 @@ const nextConfig: NextConfig = {
   experimental: {
     optimizePackageImports: ["lucide-react"],
   },
+  // The stage copy (SITE_NOINDEX=1 on its Vercel project) must never compete with the public site in search.
+  async headers() {
+    if (process.env.SITE_NOINDEX !== "1") return [];
+    return [{ source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }];
+  },
 };
 
 export default withNextIntl(nextConfig);
