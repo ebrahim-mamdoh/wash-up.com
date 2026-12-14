@@ -42,24 +42,31 @@ export function Footer() {
               <li><Link href="/partners" className={linkClass}>{t("join")}</Link></li>
               <li><Link href="/partners#tour" className={linkClass}>{t("portalFeatures")}</Link></li>
               <li><a href={SITE.partnerPortalUrl} className={linkClass}>{nav("partnerLogin")}</a></li>
+              {SITE.ownerApp.appStore && (
+                <li>
+                  <a href={SITE.ownerApp.appStore} target="_blank" rel="noopener noreferrer" className={linkClass}>{t("ownerAppStore")}</a>
+                </li>
+              )}
+              {SITE.ownerApp.googlePlay && (
+                <li>
+                  <a href={SITE.ownerApp.googlePlay} target="_blank" rel="noopener noreferrer" className={linkClass}>{t("ownerPlayStore")}</a>
+                </li>
+              )}
             </ul>
           </div>
 
           <div>
             <h3 className="text-[14px] font-bold tracking-wide text-white">{t("contact")}</h3>
             <ul className="mt-4 flex flex-col gap-3">
-              <li>
-                <a href={`mailto:${SITE.supportEmail}`} className={`${linkClass} inline-flex items-center gap-2`}>
-                  <Mail className="size-4" />
-                  <span dir="ltr">{SITE.supportEmail}</span>
-                </a>
-              </li>
-              <li>
-                <a href={`mailto:${SITE.partnersEmail}`} className={`${linkClass} inline-flex items-center gap-2`}>
-                  <Mail className="size-4" />
-                  <span dir="ltr">{SITE.partnersEmail}</span>
-                </a>
-              </li>
+              {/* One address unless support and partners are set apart through env. */}
+              {[...new Set([SITE.supportEmail, SITE.partnersEmail])].map((email) => (
+                <li key={email}>
+                  <a href={`mailto:${email}`} className={`${linkClass} inline-flex items-center gap-2`}>
+                    <Mail className="size-4" />
+                    <span dir="ltr">{email}</span>
+                  </a>
+                </li>
+              ))}
             </ul>
           </div>
         </div>

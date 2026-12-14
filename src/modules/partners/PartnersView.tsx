@@ -28,6 +28,7 @@ import { FinalCta } from "@/shared/sections/FinalCta";
 import { DashboardMock } from "@/shared/mock/Dashboard";
 import { Bubbles } from "@/shared/mock/Bubbles";
 import { PortalTour } from "./ui/PortalTour";
+import { OwnerApp } from "./ui/OwnerApp";
 import { FinanceMock, OrdersMock, TeamMock } from "./ui/TourMocks";
 import { SITE } from "@/lib/site";
 
@@ -86,6 +87,14 @@ export function PartnersView() {
               {t("hero.login")}
             </ButtonA>
           </div>
+          <a
+            href="#owner-app"
+            className="mt-5 inline-flex items-center gap-2 text-[15px] font-semibold text-brand-700 transition-colors hover:text-brand-600"
+            style={{ animation: "wu-rise 800ms var(--ease-out-expo) 750ms both" }}
+          >
+            <Smartphone className="size-4" />
+            {t("hero.appHint")}
+          </a>
           <ScrollTilt className="mx-auto mt-16 max-w-[1040px]" from={28}>
             <div className="surface-ink rounded-[30px] p-2 sm:p-3">
               <DashboardMock locale={locale} />
@@ -132,6 +141,9 @@ export function PartnersView() {
           />
         </Container>
       </Section>
+
+      {/* ===== Owner app ===== */}
+      <OwnerApp />
 
       {/* ===== Onboarding ===== */}
       <Section tone="subtle" texture="grid">
@@ -197,6 +209,12 @@ export function PartnersView() {
             <ButtonA href={SITE.partnerPortalUrl} size="lg" variant="secondary" className="!border-white/30 !bg-white/10 !text-white">
               {t("cta.secondary")}
             </ButtonA>
+            <p className="mt-3 basis-full text-[15px] text-white/75">
+              {t("cta.contact")}{" "}
+              <a href={`mailto:${SITE.contactEmail}`} dir="ltr" className="font-semibold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">
+                {SITE.contactEmail}
+              </a>
+            </p>
           </>
         }
       />

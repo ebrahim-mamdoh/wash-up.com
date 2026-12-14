@@ -12,7 +12,7 @@ function Window({ children, path }: { children: React.ReactNode; path: string })
         <span className="size-2.5 rounded-full bg-[#ff5f57]" />
         <span className="size-2.5 rounded-full bg-[#febc2e]" />
         <span className="size-2.5 rounded-full bg-[#28c840]" />
-        <span className="mx-auto rounded-md bg-[#eff4fa] px-10 py-1 text-[10px] text-[#5f6b80]">partners.washup.app/{path}</span>
+        <span className="mx-auto rounded-md bg-[#eff4fa] px-10 py-1 text-[10px] text-[#5f6b80]">partners.washupapp.com/{path}</span>
       </div>
       <div className="p-4">{children}</div>
     </div>

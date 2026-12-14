@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import { SITE } from "@/lib/site";
+import { SITE, type StoreLinks } from "@/lib/site";
 
 function AppleGlyph() {
   return (
@@ -20,17 +20,31 @@ function PlayGlyph() {
   );
 }
 
+const CUSTOMER_APP: StoreLinks = { appStore: SITE.appStoreUrl, googlePlay: SITE.playStoreUrl };
+
 /**
- * App Store / Google Play buttons. Links come from SITE (env). A store without a listing yet
+ * App Store / Google Play buttons. Links come from SITE (env); the customer app by default, or
+ * another app through `links` (the owner app on the partners pages). A store without a listing yet
  * renders as a non-link badge with "coming soon" (GAP-058) instead of linking back to the page.
+ * `appName` names the app in the accessible label when the page shows more than one app.
  */
-export function StoreBadges({ className = "" }: { className?: string }) {
+export function StoreBadges({
+  className = "",
+  links = CUSTOMER_APP,
+  size = "md",
+  appName,
+}: {
+  className?: string;
+  links?: StoreLinks;
+  size?: "sm" | "md";
+  appName?: string;
+}) {
   const t = useTranslations("download");
-  const badge =
-    "group inline-flex h-14 items-center gap-3 rounded-2xl bg-[#0b1b3a] px-5 text-white shadow-[0_14px_30px_-14px_rgba(11,27,58,.8)] ring-1 ring-white/10 transition-transform duration-300 ease-[var(--ease-out-expo)]";
+  const sizing = size === "sm" ? "h-12 gap-2.5 rounded-xl px-4 [&_svg]:size-5" : "h-14 gap-3 rounded-2xl px-5";
+  const badge = `group inline-flex items-center bg-[#0b1b3a] text-white shadow-[0_14px_30px_-14px_rgba(11,27,58,.8)] ring-1 ring-white/10 transition-transform duration-300 ease-[var(--ease-out-expo)] ${sizing}`;
   const stores = [
-    { key: "appStore", href: SITE.appStoreUrl, glyph: <AppleGlyph /> },
-    { key: "googlePlay", href: SITE.playStoreUrl, glyph: <PlayGlyph /> },
+    { key: "appStore", href: links.appStore, glyph: <AppleGlyph /> },
+    { key: "googlePlay", href: links.googlePlay, glyph: <PlayGlyph /> },
   ] as const;
   const missing = stores.some((s) => !s.href);
   return (
@@ -42,12 +56,19 @@ export function StoreBadges({ className = "" }: { className?: string }) {
               {s.glyph}
               <span className="text-start leading-tight">
                 <span className="block text-[11px] text-white/70">{s.href ? t("getOn") : t("soonShort")}</span>
-                <span className="block text-[17px] font-bold" dir="ltr">{t(s.key)}</span>
+                <span className={`block font-bold ${size === "sm" ? "text-[15px]" : "text-[17px]"}`} dir="ltr">{t(s.key)}</span>
               </span>
             </>
           );
           return s.href ? (
-            <a key={s.key} href={s.href} className={`${badge} hover:-translate-y-0.5`} aria-label={`${t("getOn")} ${t(s.key)}`}>
+            <a
+              key={s.key}
+              href={s.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`${badge} hover:-translate-y-0.5`}
+              aria-label={`${appName ? `${appName}: ` : ""}${t("getOn")} ${t(s.key)}`}
+            >
               {body}
             </a>
           ) : (

@@ -9,6 +9,7 @@ import { LazyMount } from "@/shared/ui/LazyMount";
 import { Parallax } from "@/shared/ui/Parallax";
 import { DashboardMock } from "@/shared/mock/Dashboard";
 import { WashUpMark } from "@/shared/brand/Logo";
+import { StoreBadges } from "@/shared/ui/StoreBadges";
 import { SITE } from "@/lib/site";
 
 export function PartnersBand() {
@@ -51,6 +52,10 @@ export function PartnersBand() {
             <ButtonA href={SITE.partnerPortalUrl} size="lg" variant="secondary">
               {t("login")}
             </ButtonA>
+          </Reveal>
+          <Reveal delay={260} className="mt-8 border-t border-white/10 pt-6">
+            <p className="text-[14px] font-semibold text-[var(--fg-muted)]">{t("ownerApp")}</p>
+            <StoreBadges links={SITE.ownerApp} appName="WashUp Owner" size="sm" className="mt-3" />
           </Reveal>
         </div>
 

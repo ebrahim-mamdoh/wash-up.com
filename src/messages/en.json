@@ -149,6 +149,7 @@
     ],
     "cta": "Learn about partnering",
     "login": "Partner login",
+    "ownerApp": "Run your wash from your phone with the WashUp Owner app",
     "toastTitle": "New order from the app",
     "toastBody": "QLM 482 · Inside & out · 10:30 AM",
     "dashboard": {
@@ -220,7 +221,8 @@
       { "q": "Is there a commission?", "a": "A clear commission on orders that come through the app, shown alongside your revenue and payouts on the finance screen." },
       { "q": "I have several branches. Does that work?", "a": "Yes. The owner manages every branch from one account, and each branch can have a manager with the permissions you choose." },
       { "q": "How do I organize my team?", "a": "Add your team, set each person's permissions and weekly shifts; employees handle orders from the employee app, and you close each day with a clear reconciliation." },
-      { "q": "How will I hear about new orders?", "a": "Instant browser and mobile notifications for every new order or change, even when the portal is closed." }
+      { "q": "How will I hear about new orders?", "a": "Instant browser and mobile notifications for every new order or change, even when the portal is closed." },
+      { "q": "Is there an app for wash owners?", "a": "Yes — WashUp Owner is on the App Store and Google Play. Sign in with your partner portal account and follow orders, revenue and your team from anywhere." }
     ]
   },
   "cta": {
@@ -237,6 +239,8 @@
     "contact": "Contact",
     "join": "Become a partner",
     "portalFeatures": "Partner portal features",
+    "ownerAppStore": "Owner app on the App Store",
+    "ownerPlayStore": "Owner app on Google Play",
     "rights": "All rights reserved.",
     "made": "Made in Egypt"
   },
@@ -247,7 +251,24 @@
       "highlight": ["smarter."],
       "lede": "Join the WashUp network: new customers booking from the app, plus a complete operations portal for orders, schedule, team, finance and reviews — on mobile or desktop.",
       "apply": "Apply to join",
-      "login": "Partner login"
+      "login": "Partner login",
+      "appHint": "Run your wash from your phone with WashUp Owner"
+    },
+    "ownerApp": {
+      "eyebrow": "The WashUp Owner app",
+      "appName": "WashUp Owner",
+      "title": "Your car wash, wherever you are",
+      "highlight": ["wherever"],
+      "lede": "Get the owner app and sign in with your partner portal account. Follow operations live and make the call even when you're away from the wash.",
+      "points": [
+        "A notification on your phone for every booking or change",
+        "Live operations, orders and schedule at a glance",
+        "Revenue and reports for every branch",
+        "Team, shifts and permissions from the same account"
+      ],
+      "note": "Available on iPhone and Android",
+      "toastTitle": "New booking",
+      "toastBody": "ق ل م 482 · Inside & out · 10:30 AM"
     },
     "benefits": {
       "eyebrow": "Why WashUp",
@@ -319,7 +340,8 @@
       "highlight": ["first", "choice"],
       "lede": "Apply to join and our team will contact you to set up your account.",
       "primary": "Apply to join",
-      "secondary": "Partner login"
+      "secondary": "Partner login",
+      "contact": "Questions? Email us at"
     }
   }
 }

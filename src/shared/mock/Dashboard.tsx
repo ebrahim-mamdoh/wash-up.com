@@ -42,7 +42,7 @@ export function DashboardMock({ locale, className = "" }: { locale: "ar" | "en";
         <span className="size-2.5 rounded-full bg-[#ff5f57]" />
         <span className="size-2.5 rounded-full bg-[#febc2e]" />
         <span className="size-2.5 rounded-full bg-[#28c840]" />
-        <span className="mx-auto rounded-md bg-[#eff4fa] px-10 py-1 text-[10px] text-[#5f6b80]">partners.washup.app/live</span>
+        <span className="mx-auto rounded-md bg-[#eff4fa] px-10 py-1 text-[10px] text-[#5f6b80]">partners.washupapp.com/live</span>
       </div>
 
       <div className="flex">
